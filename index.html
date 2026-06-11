@@ -148,6 +148,17 @@ const bestState = {
   cacheOverall: {}, cacheStores: {}
 };
 
+// URL ?store=매장명 → 매장 전용 모드 (전체 탭 + 본인 매장만 노출)
+const lockedStore = (() => {
+  const v = new URLSearchParams(location.search).get('store');
+  return v && BEST_STORES.includes(v) ? v : null;
+})();
+if (lockedStore) {
+  bestState.store = lockedStore;
+  document.querySelector('.page-title').textContent = '🏆 오즈키즈 판매 베스트 · ' + lockedStore;
+  document.getElementById('tab-store').textContent = lockedStore;
+}
+
 function toYMD(d) {
   return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 }
@@ -325,7 +336,8 @@ function bestRefresh() {
 
 function initBestStores() {
   const picker=document.getElementById('store-picker');
-  picker.innerHTML=BEST_STORES.map(name=>{
+  const names=lockedStore?[lockedStore]:BEST_STORES;
+  picker.innerHTML=names.map(name=>{
     const on=name===bestState.store;
     const col=BEST_STORE_COLORS[name]||'#1565c0';
     return `<button class="store-pill${on?' active':''}" data-store="${name}"
